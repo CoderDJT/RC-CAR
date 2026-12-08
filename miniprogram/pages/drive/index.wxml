@@ -1,0 +1,31 @@
+<view class="page">
+  <view class="connection">
+    <view class="status">
+      <view class="dot {{state === 'ready' ? 'dot-connected' : ''}}" />
+      <text>{{status}}</text>
+    </view>
+    <button class="connect" disabled="{{state === 'closing'}}" bindtap="toggleConnection">
+      {{state === 'idle' ? '连接小车' : (state === 'ready' ? '断开蓝牙' : (state === 'closing' ? '断开中' : '取消连接'))}}
+    </button>
+  </view>
+
+  <view class="controls">
+    <view class="speed">
+      <text>输出速度</text>
+      <text class="speed-value">{{speed}}%</text>
+    </view>
+    <view class="hint">{{state === 'ready' ? '拖得越远越快，松手停车' : '可拖动预览，连接小车后开始遥控'}}</view>
+    <view id="stick" class="stick" catchtouchstart="beginDrive"
+      catchtouchmove="moveDrive" catchtouchend="endDrive" catchtouchcancel="stop">
+      <view class="stick-guide" />
+      <text class="marker marker-forward">前</text>
+      <text class="marker marker-reverse">后</text>
+      <text class="marker marker-left">左</text>
+      <text class="marker marker-right">右</text>
+      <view class="stick-thumb {{holding ? 'stick-thumb-held' : ''}}"
+        style="{{stickStyle}}" />
+    </view>
+
+    <button class="stop" disabled="{{state !== 'ready'}}" bindtap="stop">停止</button>
+  </view>
+</view>

@@ -1,0 +1,123 @@
+page {
+  background: #edf2ee;
+  color: #18352b;
+  font-size: 30rpx;
+}
+
+.page {
+  max-width: 680rpx;
+  margin: 0 auto;
+  padding: 26rpx 30rpx 36rpx;
+  padding-bottom: calc(36rpx + env(safe-area-inset-bottom));
+}
+
+.connection, .controls {
+  padding: 30rpx;
+  border: 1rpx solid #d9e4dc;
+  border-radius: 28rpx;
+  background: #fbfdfb;
+}
+
+.controls { margin-top: 22rpx; }
+
+.status, .speed {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.dot {
+  flex: 0 0 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background: #83978c;
+}
+
+.dot-connected { background: #218257; }
+
+.speed {
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.speed-value {
+  color: #23664e;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  margin: 22rpx 0 18rpx;
+  color: #52665c;
+  font-size: 26rpx;
+  text-align: center;
+}
+
+button {
+  margin: 0;
+  border-radius: 20rpx;
+  font-weight: 600;
+}
+
+button::after { border: none; }
+
+.connect, .stop {
+  margin-top: 22rpx;
+  color: #fff;
+  font-size: 30rpx;
+  line-height: 88rpx;
+  background: #23664e;
+}
+
+.stick {
+  position: relative;
+  width: 480rpx;
+  height: 480rpx;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #e5eee7;
+  box-shadow: inset 0 0 0 2rpx #c9d9cd;
+  touch-action: none;
+  user-select: none;
+}
+
+.stick-guide, .marker, .stick-thumb { pointer-events: none; }
+
+.stick-guide {
+  position: absolute;
+  inset: 14%;
+  border: 2rpx dashed #9db4a7;
+  border-radius: 50%;
+}
+
+.marker {
+  position: absolute;
+  color: #52665c;
+  font-size: 24rpx;
+}
+
+.marker-forward, .marker-reverse { left: 50%; transform: translateX(-50%); }
+.marker-left, .marker-right { top: 50%; transform: translateY(-50%); }
+.marker-forward { top: 18rpx; }
+.marker-reverse { bottom: 18rpx; }
+.marker-left { left: 18rpx; }
+.marker-right { right: 18rpx; }
+
+.stick-thumb {
+  position: absolute;
+  box-sizing: border-box;
+  width: 116rpx;
+  height: 116rpx;
+  transform: translate(-50%, -50%);
+  border: 8rpx solid #3f7d65;
+  border-radius: 50%;
+  background: #23664e;
+  box-shadow: 0 8rpx 18rpx rgba(26, 58, 44, 0.24);
+}
+
+.stick-thumb-held { background: #194c39; }
+.stop { background: #ac293a; }
+
+button[disabled] {
+  color: #576b60;
+  background: #e8eeea;
+}

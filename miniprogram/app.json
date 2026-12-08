@@ -1,0 +1,9 @@
+{
+  "pages": ["pages/drive/index"],
+  "window": {
+    "navigationBarTitleText": "遥控车 S3",
+    "navigationBarBackgroundColor": "#edf2ee",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#edf2ee"
+  }
+}
