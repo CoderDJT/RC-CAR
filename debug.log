@@ -1,0 +1,7 @@
+[1210/205958.127:ERROR:ui\gl\direct_composition_support.cc:612] AMD VideoProcessorGetOutputExtension failed: 未指定的错误 (0x80004005)
+[1210/205959.612:ERROR:ui\gl\direct_composition_support.cc:612] AMD VideoProcessorGetOutputExtension failed: 未指定的错误 (0x80004005)
+[1210/210000.989:ERROR:ui\gl\direct_composition_support.cc:612] AMD VideoProcessorGetOutputExtension failed: 未指定的错误 (0x80004005)
+[1210/210033.966:ERROR:ui\gl\direct_composition_support.cc:612] AMD VideoProcessorGetOutputExtension failed: 未指定的错误 (0x80004005)
+[1210/210039.941:ERROR:ui\gl\direct_composition_support.cc:612] AMD VideoProcessorGetOutputExtension failed: 未指定的错误 (0x80004005)
+[1210/210041.532:ERROR:ui\gl\direct_composition_support.cc:612] AMD VideoProcessorGetOutputExtension failed: 未指定的错误 (0x80004005)
+[1210/210043.908:ERROR:ui\gl\direct_composition_support.cc:612] AMD VideoProcessorGetOutputExtension failed: 未指定的错误 (0x80004005)

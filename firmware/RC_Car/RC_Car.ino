@@ -3,6 +3,10 @@
 #include <BLEServer.h>
 #include <BLEUtils.h>
 #include <esp32-hal-rgb-led.h>
+#include <esp_system.h>
+#ifdef RC_CAR_VIDEO
+#include "video.h"
+#endif
 
 namespace {
 constexpr char kDeviceName[] = "RC-Car-S3";
@@ -11,6 +15,7 @@ constexpr char kDriveUuid[] = "67f6f101-8f27-4c45-92de-7d6e0a420001";
 constexpr uint8_t kSleepPin = 17;
 constexpr uint32_t kTimeoutMs = 350;
 constexpr uint32_t kReversalPauseMs = 40;
+constexpr uint32_t kStartRampMs = 180;
 constexpr uint8_t kIndicatorBrightness = 48;
 
 void showIndicator(uint8_t red, uint8_t green, uint8_t blue) {
@@ -61,11 +66,15 @@ class Motor {
         now - stoppedAt_ < kReversalPauseMs) {
       return false;
     }
-    const uint32_t duty = (abs(percent) * 255 + 50) / 100;
-    ledcWrite(direction > 0 ? in1_ : in2_, duty);
+    if (!running_) startedAt_ = now;
+    const uint32_t age = now - startedAt_;
+    const uint32_t target = (abs(percent) * 255 + 50) / 100;
+    const uint32_t duty = age < kStartRampMs ? target * age / kStartRampMs : target;
+    if (!running_ || duty != lastDuty_) ledcWrite(direction > 0 ? in1_ : in2_, duty);
+    lastDuty_ = duty;
     lastDirection_ = direction;
     running_ = true;
-    return true;
+    return duty != 0;
   }
 
  private:
@@ -74,10 +83,13 @@ class Motor {
   int lastDirection_ = 0;
   bool running_ = false;
   uint32_t stoppedAt_ = 0;
+  uint32_t startedAt_ = 0, lastDuty_ = 0;
 };
 
-Motor leftMotor(4, 5, false);
-Motor rightMotor(6, 7, true);
+Motor frontLeft(4, 5, false);
+Motor frontRight(6, 7, true);
+Motor rearLeft(8, 9, false);
+Motor rearRight(10, 11, true);
 
 struct DriveState {
   int left = 0;
@@ -136,10 +148,13 @@ void setup() {
   pinMode(kSleepPin, OUTPUT);
   digitalWrite(kSleepPin, LOW);
   Serial.begin(115200);
-  motorReady = leftMotor.begin() && rightMotor.begin();
+  const esp_reset_reason_t reason = esp_reset_reason();
+  Serial.printf("RC-Car 1.2.1 reset=%d%s\n", (int)reason,
+                reason == ESP_RST_BROWNOUT ? " (brownout)" : reason == ESP_RST_PANIC ? " (panic)" : "");
+  motorReady = frontLeft.begin() && frontRight.begin() && rearLeft.begin() && rearRight.begin();
   if (!motorReady) {
     showIndicator(kIndicatorBrightness, 0, 0);
-    Serial.println("Motor PWM setup failed; DRV8833 disabled.");
+    Serial.println("Motor PWM setup failed; both DRV8833 drivers disabled.");
     return;
   }
 
@@ -155,8 +170,13 @@ void setup() {
   BLEAdvertising *advertising = server->getAdvertising();
   advertising->addServiceUUID(kServiceUuid);
   advertising->setScanResponse(true);
-  advertising->start();
-  Serial.println("RC-Car-S3 ready.");
+  if (!advertising->start()) resetDrive(false);
+  Serial.println("RC-Car-S3 ready. 4WD");
+#ifdef RC_CAR_VIDEO
+  // Keep the motor watchdog ahead of the camera manager and HTTP worker.
+  vTaskPrioritySet(nullptr, 5);
+  startVideo();
+#endif
 }
 
 void loop() {
@@ -180,9 +200,11 @@ void loop() {
   if (left == 0 && right == 0) {
     digitalWrite(kSleepPin, LOW);
   }
-  const bool leftRunning = leftMotor.update(left, now);
-  const bool rightRunning = rightMotor.update(right, now);
-  const bool driving = leftRunning || rightRunning;
+  const bool frontLeftRunning = frontLeft.update(left, now);
+  const bool frontRightRunning = frontRight.update(right, now);
+  const bool rearLeftRunning = rearLeft.update(left, now);
+  const bool rearRightRunning = rearRight.update(right, now);
+  const bool driving = frontLeftRunning || frontRightRunning || rearLeftRunning || rearRightRunning;
   digitalWrite(kSleepPin, driving ? HIGH : LOW);
   if (driving) {
     showIndicator(kIndicatorBrightness, 20, 0);
@@ -191,9 +213,14 @@ void loop() {
   } else {
     showIndicator(0, 0, (now / 500) % 2 == 0 ? kIndicatorBrightness : 0);
   }
-  if (command.restartAdvertising) {
-    // The BLE stack must be free to process the advertising configuration callbacks.
-    BLEDevice::startAdvertising();
+  static bool needAdvertising = false;
+  static uint32_t lastAttempt = 0;
+  if (command.connected) needAdvertising = false;
+  else if (command.restartAdvertising) needAdvertising = true;
+  if (needAdvertising && now - lastAttempt >= 300) {
+    lastAttempt = now;
+    BLEAdvertising *adv = BLEDevice::getAdvertising();
+    needAdvertising = !(adv->isAdvertising() || adv->start());
   }
   delay(5);
 }

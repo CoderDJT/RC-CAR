@@ -20,7 +20,39 @@ page {
 
 .controls { margin-top: 22rpx; }
 
-.status, .speed {
+.connection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 18rpx 22rpx;
+}
+
+.status { flex: 1; min-width: 0; font-size: 26rpx; }
+.connection .connect {
+  flex: none;
+  width: 172rpx;
+  margin: 0;
+  padding: 0;
+  font-size: 26rpx;
+  line-height: 70rpx;
+}
+
+.camera-on { padding-top: 14rpx; padding-bottom: calc(14rpx + env(safe-area-inset-bottom)); }
+.camera-on .controls { margin-top: 14rpx; padding: 16rpx 24rpx; }
+.camera-on .hint { margin: 10rpx 0; font-size: 23rpx; }
+.camera-on .stick { width: 420rpx; height: 420rpx; max-width: 34vh; max-height: 34vh; }
+.camera-on .stick-thumb { width: 25%; height: 25%; }
+
+@media (max-height: 660px) {
+  .camera-on .hint { display: none; }
+  .camera-on .connection { padding-top: 10rpx; padding-bottom: 10rpx; }
+  .camera-on .drive-output { margin-bottom: 10rpx; }
+  .camera-on .controls { padding-top: 10rpx; padding-bottom: 10rpx; }
+  .camera-on .stick { max-width: 31vh; max-height: 31vh; }
+}
+
+.status, .drive-output {
   display: flex;
   align-items: center;
   gap: 16rpx;
@@ -35,12 +67,22 @@ page {
 
 .dot-connected { background: #218257; }
 
-.speed {
-  justify-content: space-between;
-  font-weight: 600;
+.status-message { flex: 1; min-width: 0; }
+
+.version {
+  flex: none;
+  color: #52665c;
+  font-size: 23rpx;
+  font-variant-numeric: tabular-nums;
 }
 
-.speed-value {
+.drive-output {
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 26rpx;
+}
+
+.drive-value {
   color: #23664e;
   font-variant-numeric: tabular-nums;
 }
@@ -60,7 +102,7 @@ button {
 
 button::after { border: none; }
 
-.connect, .stop {
+.connect {
   margin-top: 22rpx;
   color: #fff;
   font-size: 30rpx;
@@ -115,7 +157,6 @@ button::after { border: none; }
 }
 
 .stick-thumb-held { background: #194c39; }
-.stop { background: #ac293a; }
 
 button[disabled] {
   color: #576b60;

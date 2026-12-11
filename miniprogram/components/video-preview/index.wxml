@@ -1,0 +1,25 @@
+<view class="video">
+  <view class="bar">
+    <view class="title">
+      <view class="lens"><view class="iris" /></view>
+      <text>车载画面</text>
+    </view>
+    <text class="metrics">{{live ? metrics : 'Wi-Fi'}}</text>
+    <button class="switch {{open ? 'switch-on' : ''}}" bindtap="toggle">
+      {{open ? '关闭画面' : '开启画面'}}
+    </button>
+  </view>
+  <view wx:if="{{open}}" class="screen">
+    <block wx:for="{{slots}}" wx:key="id">
+      <image wx:if="{{item.src}}" class="frame {{shown === index ? 'visible' : ''}}"
+        src="{{item.src}}" mode="aspectFit" data-id="{{item.id}}" bindload="loaded"
+        binderror="decodeFailed" fade-in="{{false}}" />
+    </block>
+    <view wx:if="{{!live}}" class="notice">
+      <view class="indicator" />
+      <text class="message">{{message}}</text>
+      <text class="retry">自动重试中</text>
+    </view>
+  </view>
+  <view wx:else class="guide">先在手机 Wi-Fi 中连接 <text>RC-Car-S3-Cam</text></view>
+</view>

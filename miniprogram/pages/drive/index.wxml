@@ -1,18 +1,21 @@
-<view class="page">
+<view class="page {{videoOpen ? 'camera-on' : ''}}">
   <view class="connection">
     <view class="status">
       <view class="dot {{state === 'ready' ? 'dot-connected' : ''}}" />
-      <text>{{status}}</text>
+      <text class="status-message">{{status}}</text>
+      <text class="version">{{version}}</text>
     </view>
     <button class="connect" disabled="{{state === 'closing'}}" bindtap="toggleConnection">
-      {{state === 'idle' ? '连接小车' : (state === 'ready' ? '断开蓝牙' : (state === 'closing' ? '断开中' : '取消连接'))}}
+      {{state === 'idle' ? '连接小车' : (state === 'ready' || state === 'recovering' ? '断开蓝牙' : (state === 'closing' ? '断开中' : '取消连接'))}}
     </button>
   </view>
 
+  <video-preview radioBusy="{{state !== 'idle'}}" bind:previewchange="changePreview" bind:stalled="stop" />
+
   <view class="controls">
-    <view class="speed">
-      <text>输出速度</text>
-      <text class="speed-value">{{speed}}%</text>
+    <view class="drive-output">
+      <view>左侧 PWM <text class="drive-value">{{leftPwm > 0 ? '+' : ''}}{{leftPwm}}%</text></view>
+      <view>右侧 PWM <text class="drive-value">{{rightPwm > 0 ? '+' : ''}}{{rightPwm}}%</text></view>
     </view>
     <view class="hint">{{state === 'ready' ? '拖得越远越快，松手停车' : '可拖动预览，连接小车后开始遥控'}}</view>
     <view id="stick" class="stick" catchtouchstart="beginDrive"
@@ -25,7 +28,5 @@
       <view class="stick-thumb {{holding ? 'stick-thumb-held' : ''}}"
         style="{{stickStyle}}" />
     </view>
-
-    <button class="stop" disabled="{{state !== 'ready'}}" bindtap="stop">停止</button>
   </view>
 </view>

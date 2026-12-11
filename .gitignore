@@ -1,3 +1,4 @@
 .pio/
 .pio-core/
+firmware/video_wifi.h
 miniprogram/project.private.config.json

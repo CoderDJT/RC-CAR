@@ -3,7 +3,9 @@ const CarLink = require('../../lib/car-link')
 const STICK_TRAVEL = 0.36
 const STICK_WIDTH_RPX = 480
 const DEAD_ZONE = 0.1
-const CENTER = { stickStyle: 'left: 50%; top: 50%;', speed: 0, holding: false }
+const PIVOT_MIN_PWM = 40
+const STOPPED = { leftPwm: 0, rightPwm: 0 }
+const CENTER = { stickStyle: 'left: 50%; top: 50%;', holding: false, ...STOPPED }
 
 function touchPoint(finger) {
   const x = Number.isFinite(finger.clientX) ? finger.clientX : finger.pageX
@@ -11,8 +13,28 @@ function touchPoint(finger) {
   return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null
 }
 
+function wheelCommands(dx, dy, throttle) {
+  if (throttle === 0) return STOPPED
+
+  const forward = -dy
+  const direction = forward < 0 ? -1 : 1
+  const angle = Math.atan2(Math.abs(dx), Math.abs(forward)) * 180 / Math.PI
+  // The inside wheel runs at 25% of the outside at 45°, then reverses into a pivot by 60°.
+  const insideRatio = angle <= 45 ? 1 - angle / 60 : Math.max(-1, 0.25 - (angle - 45) / 12)
+  const assist = PIVOT_MIN_PWM * Math.max(0, -insideRatio)
+  const outside = Math.round(assist + (100 - assist) * throttle / 100)
+  const inside = Math.round(outside * insideRatio)
+  const leftIsOutside = dx * direction >= 0
+  return {
+    leftPwm: direction * (leftIsOutside ? outside : inside),
+    rightPwm: direction * (leftIsOutside ? inside : outside)
+  }
+}
+
 Page({
   data: {
+    version: 'v1.2.1',
+    videoOpen: false,
     state: 'idle',
     status: '等待连接',
     ...CENTER
@@ -33,6 +55,11 @@ Page({
   onResize() {
     this.stop()
     this.measureStick()
+  },
+
+  changePreview({ detail }) {
+    this.stop()
+    this.setData({ videoOpen: detail.open }, () => this.measureStick())
   },
 
   measureStick() {
@@ -92,25 +119,17 @@ Page({
     const dy = point.y - touch.y
     const distance = Math.hypot(dx, dy)
     const offset = Math.min(1, distance / touch.travel)
-    const speed = Math.round(100 * Math.max(0, offset - DEAD_ZONE) / (1 - DEAD_ZONE))
+    const throttle = Math.round(100 * Math.max(0, offset - DEAD_ZONE) / (1 - DEAD_ZONE))
     const scale = distance ? offset / distance : 0
     const stickX = 50 + dx * scale * STICK_TRAVEL * 100
     const stickY = 50 + dy * scale * STICK_TRAVEL * 100
+    const wheels = wheelCommands(dx, dy, throttle)
     this.setData({
       stickStyle: `left: ${stickX}%; top: ${stickY}%;`,
-      speed
+      ...wheels
     })
 
-    if (!touch.drivingEnabled) return
-    if (!speed) {
-      this.link.drive(0, 0)
-      return
-    }
-    // Forward and turn mix into differential wheel speeds. The faster wheel uses the selected speed.
-    const left = -dy + dx
-    const right = -dy - dx
-    const peak = Math.max(Math.abs(left), Math.abs(right))
-    this.link.drive(Math.round(speed * left / peak), Math.round(speed * right / peak))
+    if (touch.drivingEnabled) this.link.drive(wheels.leftPwm, wheels.rightPwm)
   },
 
   endDrive({ changedTouches = [], touches = [] }) {
